@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+    <!-- Metadatos PWA y experiencia nativa iOS / Android -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Asistencia">
+    <meta id="meta-theme-color" name="theme-color" content="#4f46e5">
+
+    <!-- Íconos y Manifiesto inyectados dinámicamente al cargar -->
+    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
+    <link id="favicon-link" rel="icon" type="image/png" sizes="192x192" href="">
+    <link id="manifest-link" rel="manifest" href="">
+
+    <title>Asistencia Ultreya y Escuela</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Ajustes nativos para móviles iOS y Android en modo Standalone */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        html, body {
+            overscroll-behavior-y: none;
+            background-color: #f8fafc;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        button, nav, header {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .safe-top {
+            padding-top: env(safe-area-inset-top, 0px);
+        }
+        .safe-bottom {
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+        }
+        .main-content-pad {
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.75rem);
+        }
+        @keyframes slideUp {
+            from { transform: translateY(16px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100">
+
+    <!-- Contenedor principal estilo app móvil -->
+    <div id="app" class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-xl relative flex flex-col">
+
+        <!-- ========================================== -->
+        <!-- HEADER FIJO SUPERIOR CON SELECTOR DE GRUPO -->
+        <!-- ========================================== -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 safe-top">
+            <div class="px-4 pt-3 pb-3">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div id="header-icon-bg" class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm transition-colors duration-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-base font-bold text-slate-900 leading-tight">Control de Asistencia</h1>
+                            <p class="text-[11px] font-medium text-slate-500 flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+                                Guardado en este dispositivo
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <!-- Botón discreto Instalar App (se oculta si ya está en modo standalone) -->
+                        <button id="btn-install-app" type="button" title="Instalar App"
+                            class="hidden items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-95 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/><path d="M12 7v6"/><path d="M9.5 10.5L12 13l2.5-2.5"/>
+                            </svg>
+                            <span class="hidden xs:inline sm:inline">Instalar</span>
+                        </button>
+
+                        <!-- Botón rápido agregar persona -->
+                        <button id="btn-open-add-header" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span>Agregar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Selector Segmentado: Ultreya vs Escuela -->
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+                    <button id="seg-ultreya" type="button" class="py-2 rounded-xl text-xs font-bold transition-all duration-200 bg-white text-indigo-600 shadow-sm">
+                        Ultreya
+                    </button>
+                    <button id="seg-escuela" type="button" class="py-2 rounded-xl text-xs font-bold transition-all duration-200 text-slate-500 hover:text-slate-700">
+                        Escuela
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ========================================== -->
+        <!-- CONTENIDO PRINCIPAL                        -->
+        <!-- ========================================== -->
+        <main class="flex-1 px-4 pt-4 main-content-pad space-y-4">
+
+            <!-- ========================================== -->
+            <!-- PESTAÑA 1: ASISTENCIA                      -->
+            <!-- ========================================== -->
+            <section id="tab-asistencia" class="space-y-4">
+
+                <!-- Selector de Fecha -->
+                <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200/70 flex items-center justify-between gap-2">
+                    <button id="btn-prev-date" type="button" aria-label="Día anterior"
+                        class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center text-slate-600 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+
+                    <div class="flex-1 text-center">
+                        <p id="date-friendly-label" class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Hoy</p>
+                        <input id="date-picker" type="date"
+                            class="text-sm font-bold text-slate-800 bg-transparent text-center focus:outline-none cursor-pointer">
+                    </div>
+
+                    <button id="btn-next-date" type="button" aria-label="Día siguiente"
+                        class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center text-slate-600 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </div>
+
+                <!-- Resumen Rápido del Día -->
+                <div id="summary-card" class="rounded-2xl p-4 text-white bg-gradient-to-r from-indigo-600 to-indigo-500 shadow-md transition-colors duration-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-white/80 uppercase tracking-wide" id="summary-group-label">Asistencia Ultreya</p>
+                            <div class="flex items-baseline gap-1.5 mt-0.5">
+                                <span id="summary-present" class="text-3xl font-extrabold">0</span>
+                                <span class="text-sm font-medium text-white/80">/ <span id="summary-total">0</span> presentes</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span id="summary-percent" class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-sm font-bold">0%</span>
+                            <button id="btn-today" type="button" class="block mt-1.5 text-[11px] font-semibold text-white/90 underline underline-offset-2 ml-auto">Ir a hoy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de Búsqueda -->
+                <div class="relative">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input id="search-input" type="search" placeholder="Buscar persona por nombre..."
+                        class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white border border-slate-200/80 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 shadow-sm">
+                </div>
+
+                <!-- Lista de Personas -->
+                <div id="people-list" class="space-y-2.5"></div>
+
+                <!-- Estado vacío -->
+                <div id="empty-state" class="hidden text-center py-10 px-4 bg-white rounded-2xl border border-dashed border-slate-300">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-700 mb-1">No hay personas en esta lista</h3>
+                    <p class="text-xs text-slate-500 mb-4">Agrega personas o importa un archivo CSV para comenzar.</p>
+                    <button id="btn-empty-add" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold shadow-sm active:scale-95 transition">
+                        + Agregar primera persona
+                    </button>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- PESTAÑA 2: REPORTES Y RANKING              -->
+            <!-- ========================================== -->
+            <section id="tab-reportes" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Ranking de Asistencia</h2>
+                        <p class="text-xs text-slate-500">Ordenado de mayor a menor cantidad de asistencias.</p>
+                    </div>
+
+                    <!-- Filtro de Grupo para Reporte -->
+                    <div>
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Mostrar grupo</label>
+                        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                            <button type="button" data-report-group="ultreya" class="report-group-btn py-2 rounded-lg text-xs font-bold transition">Ultreya</button>
+                            <button type="button" data-report-group="escuela" class="report-group-btn py-2 rounded-lg text-xs font-bold transition">Escuela</button>
+                            <button type="button" data-report-group="ambos" class="report-group-btn py-2 rounded-lg text-xs font-bold transition">Combinado</button>
+                        </div>
+                    </div>
+
+                    <!-- Selector de Cantidad de Lugares -->
+                    <div>
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">¿Cuántos lugares mostrar?</label>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" data-top-preset="3" class="top-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Top 3</button>
+                            <button type="button" data-top-preset="5" class="top-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Top 5</button>
+                            <button type="button" data-top-preset="10" class="top-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Top 10</button>
+                            <button type="button" data-top-preset="all" class="top-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition">Todos</button>
+                            <div class="flex items-center gap-1.5 ml-auto bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
+                                <span class="text-[11px] font-semibold text-slate-500">Otro:</span>
+                                <input id="custom-top-input" type="number" min="1" max="500" placeholder="Ej. 3"
+                                    class="w-14 bg-transparent text-xs font-bold text-slate-800 text-center focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botón Copiar Reporte para WhatsApp -->
+                    <button id="btn-copy-report" type="button"
+                        class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>Copiar Reporte para WhatsApp</span>
+                    </button>
+                </div>
+
+                <!-- Lista del Podio / Ranking -->
+                <div id="ranking-list" class="space-y-2.5"></div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- PESTAÑA 3: EXPORTAR / IMPORTAR             -->
+            <!-- ========================================== -->
+            <section id="tab-exportar" class="hidden space-y-4">
+
+                <!-- Selector de grupo para exportación -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Exportar Datos</h2>
+                        <p class="text-xs text-slate-500">Elige qué lista quieres llevar a Google Sheets o descargar en CSV.</p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                        <button type="button" data-export-group="ultreya" class="export-group-btn py-2 rounded-lg text-xs font-bold transition">Ultreya</button>
+                        <button type="button" data-export-group="escuela" class="export-group-btn py-2 rounded-lg text-xs font-bold transition">Escuela</button>
+                        <button type="button" data-export-group="ambos" class="export-group-btn py-2 rounded-lg text-xs font-bold transition">Ambos</button>
+                    </div>
+                </div>
+
+                <!-- 1. Exportar a Google Sheets (2 pasos confiables) -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200/90 space-y-3">
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Exportar a Google Sheets</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Sigue estos 2 pasos rápidos. Al abrir la hoja, toca la celda <strong>A1</strong> y elige <strong>Pegar</strong>.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <button id="btn-copy-sheets" type="button"
+                            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            <span>1. Copiar tabla para Google Sheets</span>
+                        </button>
+
+                        <!-- Enlace real para evitar bloqueos de ventana emergente en Safari/Chrome -->
+                        <a href="https://sheets.new" target="_blank" rel="noopener noreferrer"
+                            class="w-full py-3 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-800 border border-emerald-200 text-sm font-bold transition flex items-center justify-center gap-2">
+                            <span>2. Abrir Google Sheets nuevo</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        </a>
+
+                        <!-- Botón opcional para copiar manual -->
+                        <button id="btn-toggle-manual-tsv" type="button"
+                            class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 underline underline-offset-2">
+                            Ver texto para copiar manual
+                        </button>
+
+                        <div id="manual-tsv-container" class="hidden space-y-1.5 pt-1">
+                            <p class="text-[11px] text-slate-500">Si tu dispositivo restringe el portapapeles, selecciona todo el texto y cópialo manualmente:</p>
+                            <textarea id="manual-tsv-textarea" rows="5" readonly
+                                class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Exportar respaldo en CSV -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Exportar respaldo en CSV</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Incluye todas las fechas de asistencia y acentos (UTF-8). Úsalo como respaldo o para abrir en Excel/Google Sheets.</p>
+                    </div>
+                    <button id="btn-export-csv" type="button"
+                        class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Descargar archivo CSV</span>
+                    </button>
+                </div>
+
+                <!-- 3. Importar desde CSV -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-indigo-200/80 space-y-3">
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Importar desde CSV</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Carga un respaldo exportado por esta app o una lista simple de nombres en formato CSV.</p>
+                        </div>
+                    </div>
+
+                    <!-- Zona táctil de selección de archivo -->
+                    <label for="input-import-csv"
+                        class="flex flex-col items-center justify-center w-full py-5 px-4 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/50 hover:bg-indigo-50 active:scale-[0.99] cursor-pointer transition text-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-indigo-600 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                        <span class="text-sm font-bold text-indigo-700">Toca aquí para elegir archivo CSV</span>
+                        <span id="import-filename" class="text-[11px] text-slate-500 mt-0.5">Acepta .csv exportados o listas de nombres</span>
+                        <input id="input-import-csv" type="file" accept=".csv,text/csv,text/plain" class="hidden">
+                    </label>
+
+                    <!-- Tarjeta de vista previa / resumen antes de confirmar -->
+                    <div id="import-preview-card" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-3 animate-slide-up">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Resumen del archivo</span>
+                            <button id="btn-cancel-import" type="button" class="text-xs font-semibold text-slate-400 hover:text-slate-600">Cancelar</button>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-white rounded-xl p-2 border border-slate-200/70">
+                                <p id="import-stat-people" class="text-lg font-extrabold text-slate-900">0</p>
+                                <p class="text-[10px] font-semibold text-slate-500 uppercase">Personas</p>
+                            </div>
+                            <div class="bg-white rounded-xl p-2 border border-slate-200/70">
+                                <p id="import-stat-dates" class="text-lg font-extrabold text-slate-900">0</p>
+                                <p class="text-[10px] font-semibold text-slate-500 uppercase">Fechas</p>
+                            </div>
+                            <div class="bg-white rounded-xl p-2 border border-slate-200/70">
+                                <p id="import-stat-groups" class="text-xs font-bold text-indigo-700 mt-1 leading-tight">-</p>
+                                <p class="text-[10px] font-semibold text-slate-500 uppercase mt-0.5">Grupo(s)</p>
+                            </div>
+                        </div>
+
+                        <!-- Modo de importación -->
+                        <div class="space-y-2 pt-1">
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 cursor-pointer">
+                                <input type="radio" name="import-mode" value="merge" checked class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800">Combinar (recomendado)</p>
+                                    <p class="text-[11px] text-slate-500">Agrega personas nuevas y suma asistencias sin borrar lo actual.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 cursor-pointer">
+                                <input type="radio" name="import-mode" value="replace" class="mt-0.5 text-rose-600 focus:ring-rose-500">
+                                <div>
+                                    <p class="text-xs font-bold text-rose-700">Reemplazar</p>
+                                    <p class="text-[11px] text-slate-500">Borra la lista actual del/los grupo(s) detectados y carga solo el CSV.</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <button id="btn-confirm-import" type="button"
+                            class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-bold shadow-sm transition">
+                            Confirmar importación
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Vista Previa de la Tabla Actual -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
+                    <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Vista previa de exportación</h3>
+                        <span id="preview-count" class="text-xs font-semibold text-slate-500">0 registros</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                                    <th class="py-2.5 px-3">Grupo</th>
+                                    <th class="py-2.5 px-3">Nombre</th>
+                                    <th class="py-2.5 px-3 text-center">Total</th>
+                                    <th class="py-2.5 px-3">Última fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody id="export-preview-body" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ========================================== -->
+        <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA          -->
+        <!-- ========================================== -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200/80 z-30 safe-bottom">
+            <div class="grid grid-cols-3 px-2 pt-2">
+                <button type="button" data-tab="asistencia" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-indigo-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+                    <span class="text-[11px] font-bold">Asistencia</span>
+                </button>
+                <button type="button" data-tab="reportes" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                    <span class="text-[11px] font-semibold">Reportes</span>
+                </button>
+                <button type="button" data-tab="exportar" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span class="text-[11px] font-semibold">Exportar</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: AGREGAR PERSONA                     -->
+    <!-- ========================================== -->
+    <div id="modal-add" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl animate-slide-up">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Agregar persona</h3>
+                    <p class="text-xs text-slate-500">Se agregará a la lista de <strong id="modal-add-group-name" class="text-indigo-600">Ultreya</strong></p>
+                </div>
+                <button id="btn-close-add" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <form id="form-add-person" class="space-y-4">
+                <div>
+                    <label for="input-person-name" class="block text-xs font-semibold text-slate-600 mb-1.5">Nombre completo o apodo</label>
+                    <input id="input-person-name" type="text" required autocomplete="off" placeholder="Ej. Alfredo, Adriana, Panchito..."
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                </div>
+                <div class="flex items-center gap-2">
+                    <input id="input-mark-today" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                    <label for="input-mark-today" class="text-xs font-medium text-slate-600">Marcar asistencia en la fecha seleccionada</label>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button id="btn-cancel-add" type="button" class="py-3 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">Cancelar</button>
+                    <button id="btn-submit-add" type="submit" class="py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 active:scale-95 transition shadow-sm">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: CONFIRMAR ELIMINACIÓN               -->
+    <!-- ========================================== -->
+    <div id="modal-delete" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl animate-slide-up text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 mb-1">¿Eliminar persona?</h3>
+            <p class="text-xs text-slate-500 mb-5">Se borrará a <strong id="delete-person-name" class="text-slate-800"></strong> y todo su historial de asistencias.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-cancel-delete" type="button" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">Cancelar</button>
+                <button id="btn-confirm-delete" type="button" class="py-2.5 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 active:scale-95 transition shadow-sm">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: INSTALAR COMO APP (iOS / ANDROID)   -->
+    <!-- ========================================== -->
+    <div id="modal-install" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl animate-slide-up">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Instalar como App</h3>
+                        <p id="install-os-subtitle" class="text-xs text-slate-500">Agrégala a tu pantalla de inicio</p>
+                    </div>
+                </div>
+                <button id="btn-close-install" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <!-- Instrucciones para iOS (Safari) -->
+            <div id="install-steps-ios" class="hidden space-y-2.5 bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-xs text-slate-700">
+                <p class="font-bold text-slate-900 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                    En iPhone / iPad (Safari):
+                </p>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
+                    <p>Toca el botón <strong>Compartir</strong>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 inline-block text-indigo-600 -mt-0.5 mx-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                        en la barra inferior de Safari.
+                    </p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
+                    <p>Desliza hacia abajo y selecciona <strong>"Agregar a inicio"</strong>.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
+                    <p>Toca <strong>"Agregar"</strong> arriba a la derecha. ¡Listo!</p>
+                </div>
+            </div>
+
+            <!-- Instrucciones para Android (Chrome) -->
+            <div id="install-steps-android" class="hidden space-y-2.5 bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-xs text-slate-700">
+                <p class="font-bold text-slate-900 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                    En Android (Chrome):
+                </p>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
+                    <p>Toca el menú de <strong>tres puntos (⋮)</strong> en la esquina superior derecha de Chrome.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
+                    <p>Selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
+                    <p>Confirma tocando <strong>"Instalar"</strong> o <strong>"Agregar"</strong>.</p>
+                </div>
+            </div>
+
+            <!-- Instrucciones para Escritorio -->
+            <div id="install-steps-desktop" class="hidden space-y-2.5 bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-xs text-slate-700">
+                <p class="font-bold text-slate-900">En computadora o desde tu celular:</p>
+                <p>En Chrome/Edge de escritorio, busca el ícono de <strong>instalar</strong> al final de la barra de direcciones, o abre este enlace directamente en <strong>Safari (iOS)</strong> o <strong>Chrome (Android)</strong> para agregarla a tu pantalla de inicio.</p>
+            </div>
+
+            <!-- Aviso útil sobre HTTPS / archivo local -->
+            <div class="mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 leading-relaxed">
+                <strong>Nota:</strong> Si abres este archivo guardado localmente en tu teléfono, conviene subir el HTML a un enlace <strong>HTTPS</strong> gratuito (como <strong>Netlify Drop</strong> o <strong>GitHub Pages</strong>) para que aparezca la opción de instalar.
+            </div>
+
+            <button id="btn-ok-install" type="button" class="w-full mt-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 active:scale-95 transition">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- NOTIFICACIÓN TOAST                         -->
+    <!-- ========================================== -->
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2 max-w-[90vw] animate-slide-up">
+        <span id="toast-icon" class="text-emerald-400 shrink-0">✓</span>
+        <span id="toast-message" class="truncate">Acción completada</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LÓGICA DE LA APLICACIÓN                    -->
+    <!-- ========================================== -->
+    <script>
+        const STORAGE_KEY = 'asistencia_ultreya_escuela_v2';
+
+        // ==========================================
+        // ESTADO GLOBAL
+        // ==========================================
+        const state = {
+            activeGroup: 'ultreya',     // 'ultreya' | 'escuela'
+            activeTab: 'asistencia',    // 'asistencia' | 'reportes' | 'exportar'
+            selectedDate: getTodayISO(),
+            searchQuery: '',
+            reportGroup: 'ultreya',     // 'ultreya' | 'escuela' | 'ambos'
+            reportLimit: 3,             // número o 'all'
+            exportGroup: 'ultreya',     // 'ultreya' | 'escuela' | 'ambos'
+            people: [],                 // [{ id, name, group, dates: ['YYYY-MM-DD', ...] }]
+            personToDelete: null,
+            pendingImport: null
+        };
+
+        // ==========================================
+        // UTILIDADES DE FECHA Y TEXTO
+        // ==========================================
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offset).toISOString().split('T')[0];
+        }
+
+        function shiftDateISO(isoDate, days) {
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const date = new Date(y, m - 1, d);
+            date.setDate(date.getDate() + days);
+            const ny = date.getFullYear();
+            const nm = String(date.getMonth() + 1).padStart(2, '0');
+            const nd = String(date.getDate()).padStart(2, '0');
+            return `${ny}-${nm}-${nd}`;
+        }
+
+        function getFriendlyDateLabel(isoDate) {
+            const today = getTodayISO();
+            if (isoDate === today) return 'Hoy';
+            if (isoDate === shiftDateISO(today, -1)) return 'Ayer';
+            if (isoDate === shiftDateISO(today, 1)) return 'Mañana';
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const date = new Date(y, m - 1, d);
+            return date.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'short' });
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function getGroupLabel(groupKey) {
+            if (groupKey === 'ultreya') return 'Ultreya';
+            if (groupKey === 'escuela') return 'Escuela';
+            return 'Ultreya y Escuela';
+        }
+
+        function generateId() {
+            return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+        }
+
+        // ==========================================
+        // TOAST Y PORTAPAPELES SEGURO
+        // ==========================================
+        let toastTimer = null;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            msgEl.textContent = message;
+            iconEl.textContent = isError ? '!' : '✓';
+            iconEl.className = isError ? 'text-rose-400 font-bold shrink-0' : 'text-emerald-400 font-bold shrink-0';
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        async function copyTextSafe(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.top = '0';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            textarea.setSelectionRange(0, text.length);
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (err) {
+                ok = false;
+            }
+            document.body.removeChild(textarea);
+
+            if (!ok && navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    ok = true;
+                } catch (err) {
+                    ok = false;
+                }
+            }
+            return ok;
+        }
+
+        // ==========================================
+        // PERSISTENCIA EN LOCALSTORAGE
+        // ==========================================
+        function getSampleData() {
+            const today = getTodayISO();
+            const d1 = shiftDateISO(today, -7);
+            const d2 = shiftDateISO(today, -14);
+            const d3 = shiftDateISO(today, -21);
+            return [
+                { id: generateId(), name: 'Alfredo', group: 'ultreya', dates: [d3, d2, d1, today] },
+                { id: generateId(), name: 'Adriana', group: 'ultreya', dates: [d3, d2, d1] },
+                { id: generateId(), name: 'Panchito', group: 'ultreya', dates: [d2, d1] },
+                { id: generateId(), name: 'María Elena', group: 'ultreya', dates: [d1] },
+                { id: generateId(), name: 'Carlos', group: 'escuela', dates: [d3, d2, d1] },
+                { id: generateId(), name: 'Lupita', group: 'escuela', dates: [d2, today] },
+                { id: generateId(), name: 'Roberto', group: 'escuela', dates: [d1] }
+            ];
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        state.people = parsed.map(p => ({
+                            id: p.id || generateId(),
+                            name: String(p.name || '').trim(),
+                            group: p.group === 'escuela' ? 'escuela' : 'ultreya',
+                            dates: Array.isArray(p.dates) ? [...new Set(p.dates)].sort() : []
+                        })).filter(p => p.name);
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error('Error leyendo localStorage:', err);
+            }
+            state.people = getSampleData();
+            saveData();
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.people));
+            } catch (err) {
+                console.error('Error guardando en localStorage:', err);
+                showToast('No se pudo guardar en el dispositivo', true);
+            }
+        }
+
+        // ==========================================
+        // OPERACIONES CRUD
+        // ==========================================
+        function addPerson(name, group, markToday) {
+            const cleanName = name.trim();
+            if (!cleanName) return;
+
+            const exists = state.people.some(
+                p => p.group === group && p.name.toLowerCase() === cleanName.toLowerCase()
+            );
+            if (exists) {
+                showToast(`"${cleanName}" ya existe en ${getGroupLabel(group)}`, true);
+                return;
+            }
+
+            state.people.push({
+                id: generateId(),
+                name: cleanName,
+                group: group,
+                dates: markToday ? [state.selectedDate] : []
+            });
+            saveData();
+            renderAll();
+            showToast(`${cleanName} agregado a ${getGroupLabel(group)}`);
+        }
+
+        function toggleAttendance(personId) {
+            const person = state.people.find(p => p.id === personId);
+            if (!person) return;
+
+            const dateStr = state.selectedDate;
+            const exists = person.dates.includes(dateStr);
+            if (exists) {
+                person.dates = person.dates.filter(d => d !== dateStr);
+            } else {
+                person.dates = [...person.dates, dateStr].sort();
+            }
+            saveData();
+            renderAll();
+            showToast(exists ? `Asistencia retirada: ${person.name}` : `Asistencia registrada: ${person.name}`);
+        }
+
+        function deletePerson(personId) {
+            const person = state.people.find(p => p.id === personId);
+            if (!person) return;
+            state.people = state.people.filter(p => p.id !== personId);
+            saveData();
+            renderAll();
+            showToast(`${person.name} eliminado`);
+        }
+
+        // ==========================================
+        // RENDERIZADO DE INTERFAZ Y TEMA DINÁMICO
+        // ==========================================
+        function updateThemeForGroup() {
+            const isUltreya = state.activeGroup === 'ultreya';
+            const iconBg = document.getElementById('header-icon-bg');
+            const btnAdd = document.getElementById('btn-open-add-header');
+            const summaryCard = document.getElementById('summary-card');
+            const dateLabel = document.getElementById('date-friendly-label');
+            const btnEmptyAdd = document.getElementById('btn-empty-add');
+            const btnSubmitAdd = document.getElementById('btn-submit-add');
+            const segUltreya = document.getElementById('seg-ultreya');
+            const segEscuela = document.getElementById('seg-escuela');
+            const metaTheme = document.getElementById('meta-theme-color');
+
+            // Actualizar theme-color dinámico para barra superior en iOS/Android
+            if (metaTheme) {
+                metaTheme.setAttribute('content', isUltreya ? '#4f46e5' : '#059669');
+            }
+
+            if (isUltreya) {
+                iconBg.className = 'w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm transition-colors duration-200';
+                btnAdd.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all shadow-sm';
+                summaryCard.className = 'rounded-2xl p-4 text-white bg-gradient-to-r from-indigo-600 to-indigo-500 shadow-md transition-colors duration-200';
+                dateLabel.className = 'text-[11px] font-bold uppercase tracking-wider text-indigo-600';
+                btnEmptyAdd.className = 'px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold shadow-sm active:scale-95 transition';
+                btnSubmitAdd.className = 'py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 active:scale-95 transition shadow-sm';
+                segUltreya.className = 'py-2 rounded-xl text-xs font-bold transition-all duration-200 bg-white text-indigo-600 shadow-sm';
+                segEscuela.className = 'py-2 rounded-xl text-xs font-bold transition-all duration-200 text-slate-500 hover:text-slate-700';
+            } else {
+                iconBg.className = 'w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm transition-colors duration-200';
+                btnAdd.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition-all shadow-sm';
+                summaryCard.className = 'rounded-2xl p-4 text-white bg-gradient-to-r from-emerald-600 to-emerald-500 shadow-md transition-colors duration-200';
+                dateLabel.className = 'text-[11px] font-bold uppercase tracking-wider text-emerald-600';
+                btnEmptyAdd.className = 'px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold shadow-sm active:scale-95 transition';
+                btnSubmitAdd.className = 'py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 active:scale-95 transition shadow-sm';
+                segUltreya.className = 'py-2 rounded-xl text-xs font-bold transition-all duration-200 text-slate-500 hover:text-slate-700';
+                segEscuela.className = 'py-2 rounded-xl text-xs font-bold transition-all duration-200 bg-white text-emerald-600 shadow-sm';
+            }
+        }
+
+        function renderNavigation() {
+            const isUltreya = state.activeGroup === 'ultreya';
+            const activeColor = isUltreya ? 'text-indigo-600' : 'text-emerald-600';
+
+            ['asistencia', 'reportes', 'exportar'].forEach(tab => {
+                document.getElementById(`tab-${tab}`).classList.toggle('hidden', state.activeTab !== tab);
+            });
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === state.activeTab;
+                btn.className = `nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition ${isActive ? activeColor : 'text-slate-400 hover:text-slate-600'}`;
+                const label = btn.querySelector('span');
+                if (label) {
+                    label.className = isActive ? 'text-[11px] font-bold' : 'text-[11px] font-semibold';
+                }
+            });
+        }
+
+        function renderAttendanceTab() {
+            document.getElementById('date-picker').value = state.selectedDate;
+            document.getElementById('date-friendly-label').textContent = getFriendlyDateLabel(state.selectedDate);
+            document.getElementById('summary-group-label').textContent = `Asistencia ${getGroupLabel(state.activeGroup)}`;
+
+            const groupPeople = state.people
+                .filter(p => p.group === state.activeGroup)
+                .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+
+            const presentCount = groupPeople.filter(p => p.dates.includes(state.selectedDate)).length;
+            const totalCount = groupPeople.length;
+            const percent = totalCount > 0 ? Math.round((presentCount / totalCount) * 100) : 0;
+
+            document.getElementById('summary-present').textContent = presentCount;
+            document.getElementById('summary-total').textContent = totalCount;
+            document.getElementById('summary-percent').textContent = `${percent}%`;
+
+            const query = state.searchQuery.trim().toLowerCase();
+            const filtered = query
+                ? groupPeople.filter(p => p.name.toLowerCase().includes(query))
+                : groupPeople;
+
+            const listEl = document.getElementById('people-list');
+            const emptyEl = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+            emptyEl.classList.add('hidden');
+
+            const isUltreya = state.activeGroup === 'ultreya';
+            const checkedBg = isUltreya ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-emerald-600 border-emerald-600 text-white';
+            const cardHighlight = isUltreya ? 'border-indigo-200 bg-indigo-50/40' : 'border-emerald-200 bg-emerald-50/40';
+
+            listEl.innerHTML = filtered.map(person => {
+                const isPresent = person.dates.includes(state.selectedDate);
+                const totalAtt = person.dates.length;
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white border transition-all shadow-xs ${isPresent ? cardHighlight : 'border-slate-200/80'}">
+                        <button type="button" data-action="toggle" data-id="${person.id}"
+                            class="flex-1 flex items-center gap-3 text-left active:scale-[0.99] transition">
+                            <span class="w-8 h-8 rounded-xl border-2 flex items-center justify-center shrink-0 transition-all ${isPresent ? checkedBg : 'border-slate-300 bg-white text-transparent'}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-slate-900 truncate">${escapeHTML(person.name)}</p>
+                                <p class="text-[11px] font-medium text-slate-500">
+                                    ${totalAtt} ${totalAtt === 1 ? 'asistencia' : 'asistencias'} acumuladas
+                                </p>
+                            </div>
+                        </button>
+                        <button type="button" data-action="delete" data-id="${person.id}" aria-label="Eliminar"
+                            class="w-9 h-9 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 active:scale-95 flex items-center justify-center shrink-0 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // REPORTES Y RANKING
+        // ==========================================
+        function getRankingData() {
+            const list = state.people
+                .filter(p => state.reportGroup === 'ambos' || p.group === state.reportGroup)
+                .map(p => ({
+                    ...p,
+                    count: p.dates.length
+                }))
+                .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'));
+
+            if (state.reportLimit === 'all') return list;
+            return list.slice(0, Math.max(1, Number(state.reportLimit) || 3));
+        }
+
+        function renderReportsTab() {
+            document.querySelectorAll('.report-group-btn').forEach(btn => {
+                const active = btn.dataset.reportGroup === state.reportGroup;
+                btn.className = `report-group-btn py-2 rounded-lg text-xs font-bold transition ${active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`;
+            });
+
+            document.querySelectorAll('.top-preset-btn').forEach(btn => {
+                const val = btn.dataset.topPreset;
+                const active = (val === 'all' && state.reportLimit === 'all') || (Number(val) === state.reportLimit);
+                btn.className = `top-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`;
+            });
+
+            const ranking = getRankingData();
+            const listEl = document.getElementById('ranking-list');
+
+            if (ranking.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-8 px-4 bg-white rounded-2xl border border-dashed border-slate-300">
+                        <p class="text-sm font-bold text-slate-700">Sin datos para el reporte</p>
+                        <p class="text-xs text-slate-500 mt-1">Agrega personas y registra asistencias para ver el ranking.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const medals = ['🥇', '🥈', '🥉'];
+            listEl.innerHTML = ranking.map((person, index) => {
+                const pos = index + 1;
+                const medal = medals[index] || `#${pos}`;
+                const badgeClass = person.group === 'ultreya'
+                    ? 'bg-indigo-100 text-indigo-700'
+                    : 'bg-emerald-100 text-emerald-700';
+
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl ${index < 3 ? 'bg-amber-50 text-xl' : 'bg-slate-100 text-xs font-extrabold text-slate-600'} flex items-center justify-center shrink-0">
+                                ${medal}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-slate-900 truncate">#${pos} ${escapeHTML(person.name)}</p>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${badgeClass}">${getGroupLabel(person.group)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="text-lg font-extrabold text-slate-900 leading-none">${person.count}</p>
+                            <p class="text-[10px] font-semibold text-slate-500 uppercase mt-0.5">${person.count === 1 ? 'asist.' : 'asist.'}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function handleCopyReport() {
+            const ranking = getRankingData();
+            if (ranking.length === 0) {
+                showToast('No hay datos para copiar', true);
+                return;
+            }
+            const titleLimit = state.reportLimit === 'all' ? 'Todos' : `Top ${state.reportLimit}`;
+            const medals = ['🥇', '🥈', '🥉'];
+            const lines = [
+                `📋 *Ranking de Asistencia - ${getGroupLabel(state.reportGroup)}* (${titleLimit})`,
+                ''
+            ];
+            ranking.forEach((p, idx) => {
+                const prefix = medals[idx] ? `${medals[idx]} #${idx + 1}` : `#${idx + 1}`;
+                const groupSuffix = state.reportGroup === 'ambos' ? ` (${getGroupLabel(p.group)})` : '';
+                lines.push(`${prefix} ${p.name}${groupSuffix} — ${p.count} ${p.count === 1 ? 'asistencia' : 'asistencias'}`);
+            });
+
+            const ok = await copyTextSafe(lines.join('\n'));
+            showToast(ok ? 'Reporte copiado para WhatsApp' : 'No se pudo copiar automáticamente', !ok);
+        }
+
+        // ==========================================
+        // EXPORTACIÓN (GOOGLE SHEETS TSV Y CSV)
+        // ==========================================
+        function getExportMatrix(groupFilter) {
+            const people = state.people
+                .filter(p => groupFilter === 'ambos' || p.group === groupFilter)
+                .sort((a, b) => a.group.localeCompare(b.group) || b.dates.length - a.dates.length || a.name.localeCompare(b.name, 'es'));
+
+            const allDatesSet = new Set();
+            people.forEach(p => p.dates.forEach(d => allDatesSet.add(d)));
+            const allDates = Array.from(allDatesSet).sort();
+
+            const headers = ['Grupo', 'Nombre', 'Total Asistencias', ...allDates];
+            const rows = people.map(p => [
+                getGroupLabel(p.group),
+                p.name,
+                p.dates.length,
+                ...allDates.map(d => (p.dates.includes(d) ? '1' : '0'))
+            ]);
+
+            return { headers, rows, people, allDates };
+        }
+
+        function buildTSV(groupFilter) {
+            const { headers, rows } = getExportMatrix(groupFilter);
+            const clean = val => String(val).replace(/\t/g, ' ').replace(/\r?\n/g, ' ');
+            return [
+                headers.map(clean).join('\t'),
+                ...rows.map(r => r.map(clean).join('\t'))
+            ].join('\n');
+        }
+
+        function renderExportTab() {
+            document.querySelectorAll('.export-group-btn').forEach(btn => {
+                const active = btn.dataset.exportGroup === state.exportGroup;
+                btn.className = `export-group-btn py-2 rounded-lg text-xs font-bold transition ${active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`;
+            });
+
+            const { people } = getExportMatrix(state.exportGroup);
+            document.getElementById('preview-count').textContent = `${people.length} ${people.length === 1 ? 'registro' : 'registros'}`;
+
+            const tbody = document.getElementById('export-preview-body');
+            if (people.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">No hay registros en este grupo</td></tr>`;
+            } else {
+                tbody.innerHTML = people.map(p => {
+                    const lastDate = p.dates.length > 0 ? p.dates[p.dates.length - 1] : '-';
+                    const badgeClass = p.group === 'ultreya' ? 'text-indigo-700 bg-indigo-50' : 'text-emerald-700 bg-emerald-50';
+                    return `
+                        <tr>
+                            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${badgeClass}">${getGroupLabel(p.group)}</span></td>
+                            <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHTML(p.name)}</td>
+                            <td class="py-2.5 px-3 text-center font-bold text-slate-900">${p.dates.length}</td>
+                            <td class="py-2.5 px-3 text-slate-500">${lastDate}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const manualBox = document.getElementById('manual-tsv-container');
+            if (!manualBox.classList.contains('hidden')) {
+                document.getElementById('manual-tsv-textarea').value = buildTSV(state.exportGroup);
+            }
+        }
+
+        async function handleCopyForSheets() {
+            const { people } = getExportMatrix(state.exportGroup);
+            if (people.length === 0) {
+                showToast('No hay datos para exportar', true);
+                return;
+            }
+            const tsv = buildTSV(state.exportGroup);
+            const ok = await copyTextSafe(tsv);
+            if (ok) {
+                showToast('¡Tabla copiada! Ahora abre Google Sheets y pega en A1');
+            } else {
+                document.getElementById('manual-tsv-container').classList.remove('hidden');
+                document.getElementById('manual-tsv-textarea').value = tsv;
+                showToast('Usa el recuadro de texto para copiar manualmente', true);
+            }
+        }
+
+        function handleExportCSV() {
+            const { headers, rows, people } = getExportMatrix(state.exportGroup);
+            if (people.length === 0) {
+                showToast('No hay datos para descargar', true);
+                return;
+            }
+
+            const csvEscape = (val) => `"${String(val).replace(/"/g, '""')}"`;
+            const csvLines = [
+                headers.map(csvEscape).join(','),
+                ...rows.map(r => r.map(csvEscape).join(','))
+            ];
+
+            const csvContent = '\uFEFF' + csvLines.join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `asistencia_${state.exportGroup}_${getTodayISO()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            showToast('Archivo CSV descargado');
+        }
+
+        // ==========================================
+        // PARSER E IMPORTACIÓN DE CSV
+        // ==========================================
+        function parseCSVText(rawText) {
+            const text = rawText.replace(/^\uFEFF/, '').trim();
+            if (!text) return [];
+
+            const firstLine = text.split(/\r?\n/)[0] || '';
+            const commaCount = (firstLine.match(/,/g) || []).length;
+            const semiCount = (firstLine.match(/;/g) || []).length;
+            const delimiter = semiCount > commaCount ? ';' : ',';
+
+            const rows = [];
+            let currentRow = [];
+            let currentVal = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const next = text[i + 1];
+
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') {
+                        currentVal += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        currentVal += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === delimiter) {
+                        currentRow.push(currentVal.trim());
+                        currentVal = '';
+                    } else if (ch === '\r' && next === '\n') {
+                        currentRow.push(currentVal.trim());
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentVal = '';
+                        i++;
+                    } else if (ch === '\n' || ch === '\r') {
+                        currentRow.push(currentVal.trim());
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentVal = '';
+                    } else {
+                        currentVal += ch;
+                    }
+                }
+            }
+            if (currentVal.length > 0 || currentRow.length > 0) {
+                currentRow.push(currentVal.trim());
+                rows.push(currentRow);
+            }
+
+            return rows.filter(r => r.some(cell => cell !== ''));
+        }
+
+        function analyzeCSVForImport(rows) {
+            if (!rows || rows.length === 0) return null;
+
+            const headerLower = rows[0].map(h => h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+            const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+            const idxGrupo = headerLower.findIndex(h => h === 'grupo' || h === 'lista');
+            const idxNombre = headerLower.findIndex(h => h === 'nombre' || h === 'persona' || h === 'participante' || h === 'nombre completo');
+
+            const dateCols = [];
+            rows[0].forEach((cell, idx) => {
+                if (dateRegex.test(cell.trim())) {
+                    dateCols.push({ idx, date: cell.trim() });
+                }
+            });
+
+            const idxFechasLista = headerLower.findIndex(h => h.includes('fechas'));
+            const hasHeader = idxGrupo !== -1 || idxNombre !== -1 || dateCols.length > 0 || idxFechasLista !== -1;
+            const startRow = hasHeader ? 1 : 0;
+
+            const records = [];
+            const allDatesFound = new Set();
+            const groupsFound = new Set();
+
+            for (let i = startRow; i < rows.length; i++) {
+                const row = rows[i];
+                const nameCol = idxNombre !== -1 ? idxNombre : (idxGrupo === 0 ? 1 : 0);
+                const name = (row[nameCol] || '').trim();
+                if (!name) continue;
+
+                let group = state.activeGroup;
+                if (idxGrupo !== -1 && row[idxGrupo]) {
+                    const gVal = row[idxGrupo].toLowerCase();
+                    if (gVal.includes('escuela')) group = 'escuela';
+                    else if (gVal.includes('ultreya')) group = 'ultreya';
+                }
+
+                const dates = new Set();
+                if (dateCols.length > 0) {
+                    dateCols.forEach(({ idx, date }) => {
+                        const val = (row[idx] || '').trim().toLowerCase();
+                        if (val === '1' || val === 'si' || val === 'sí' || val === 'x' || val === 'true' || val === 'presente') {
+                            dates.add(date);
+                            allDatesFound.add(date);
+                        }
+                    });
+                } else if (idxFechasLista !== -1 && row[idxFechasLista]) {
+                    row[idxFechasLista].split(/[|,;]/).forEach(part => {
+                        const d = part.trim();
+                        if (dateRegex.test(d)) {
+                            dates.add(d);
+                            allDatesFound.add(d);
+                        }
+                    });
+                }
+
+                groupsFound.add(group);
+                records.push({
+                    name,
+                    group,
+                    dates: Array.from(dates).sort()
+                });
+            }
+
+            if (records.length === 0) return null;
+
+            return {
+                records,
+                datesCount: allDatesFound.size,
+                groups: Array.from(groupsFound)
+            };
+        }
+
+        function handleFileSelected(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('import-filename').textContent = file.name;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result;
+                const rows = parseCSVText(text);
+                const analysis = analyzeCSVForImport(rows);
+
+                if (!analysis) {
+                    showToast('No se encontraron nombres válidos en el CSV', true);
+                    resetImportUI();
+                    return;
+                }
+
+                state.pendingImport = analysis;
+                document.getElementById('import-stat-people').textContent = analysis.records.length;
+                document.getElementById('import-stat-dates').textContent = analysis.datesCount;
+                document.getElementById('import-stat-groups').textContent =
+                    analysis.groups.length === 2 ? 'Ambos' : getGroupLabel(analysis.groups[0]);
+
+                document.getElementById('import-preview-card').classList.remove('hidden');
+            };
+            reader.onerror = () => {
+                showToast('Error al leer el archivo CSV', true);
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function applyPendingImport() {
+            if (!state.pendingImport) return;
+
+            const modeInput = document.querySelector('input[name="import-mode"]:checked');
+            const mode = modeInput ? modeInput.value : 'merge';
+            const { records, groups } = state.pendingImport;
+
+            if (mode === 'replace') {
+                state.people = state.people.filter(p => !groups.includes(p.group));
+                records.forEach(rec => {
+                    state.people.push({
+                        id: generateId(),
+                        name: rec.name,
+                        group: rec.group,
+                        dates: [...new Set(rec.dates)].sort()
+                    });
+                });
+            } else {
+                records.forEach(rec => {
+                    const existing = state.people.find(
+                        p => p.group === rec.group && p.name.toLowerCase() === rec.name.toLowerCase()
+                    );
+                    if (existing) {
+                        existing.dates = Array.from(new Set([...existing.dates, ...rec.dates])).sort();
+                    } else {
+                        state.people.push({
+                            id: generateId(),
+                            name: rec.name,
+                            group: rec.group,
+                            dates: [...new Set(rec.dates)].sort()
+                        });
+                    }
+                });
+            }
+
+            saveData();
+            resetImportUI();
+            renderAll();
+            showToast(`¡Importación exitosa! (${records.length} personas procesadas)`);
+        }
+
+        function resetImportUI() {
+            state.pendingImport = null;
+            document.getElementById('input-import-csv').value = '';
+            document.getElementById('import-filename').textContent = 'Acepta .csv exportados o listas de nombres';
+            document.getElementById('import-preview-card').classList.add('hidden');
+        }
+
+        // ==========================================
+        // MODALES (AGREGAR Y ELIMINAR)
+        // ==========================================
+        function openAddModal() {
+            const modal = document.getElementById('modal-add');
+            const groupLabel = document.getElementById('modal-add-group-name');
+            groupLabel.textContent = getGroupLabel(state.activeGroup);
+            groupLabel.className = state.activeGroup === 'ultreya' ? 'text-indigo-600' : 'text-emerald-600';
+            document.getElementById('input-person-name').value = '';
+            modal.classList.remove('hidden');
+            setTimeout(() => document.getElementById('input-person-name').focus(), 80);
+        }
+
+        function closeAddModal() {
+            document.getElementById('modal-add').classList.add('hidden');
+        }
+
+        function openDeleteModal(personId) {
+            const person = state.people.find(p => p.id === personId);
+            if (!person) return;
+            state.personToDelete = personId;
+            document.getElementById('delete-person-name').textContent = person.name;
+            document.getElementById('modal-delete').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            state.personToDelete = null;
+            document.getElementById('modal-delete').classList.add('hidden');
+        }
+
+        // ==========================================
+        // SOPORTE PWA (ÍCONOS CANVAS, MANIFEST, INSTALACIÓN)
+        // ==========================================
+        let deferredInstallPrompt = null;
+
+        function generateAppIcon(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // Fondo índigo moderno con degradado sutil
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#4f46e5');
+            grad.addColorStop(1, '#3730a3');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+
+            // Símbolo de lista sutil en la parte izquierda/inferior
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+            ctx.lineWidth = size * 0.05;
+            ctx.lineCap = 'round';
+            const lineX1 = size * 0.22;
+            const lineX2 = size * 0.78;
+            ctx.beginPath();
+            ctx.moveTo(lineX1, size * 0.72);
+            ctx.lineTo(lineX2, size * 0.72);
+            ctx.moveTo(lineX1, size * 0.82);
+            ctx.lineTo(size * 0.58, size * 0.82);
+            ctx.stroke();
+
+            // Círculo translúcido central para destacar el checkmark
+            ctx.beginPath();
+            ctx.arc(size * 0.5, size * 0.42, size * 0.24, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+            ctx.fill();
+
+            // Checkmark nítido blanco
+            ctx.beginPath();
+            ctx.moveTo(size * 0.37, size * 0.43);
+            ctx.lineTo(size * 0.46, size * 0.52);
+            ctx.lineTo(size * 0.64, size * 0.33);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = size * 0.075;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function isStandaloneMode() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function detectPlatform() {
+            const ua = navigator.userAgent || '';
+            const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (isIOS) return 'ios';
+            if (/Android/i.test(ua)) return 'android';
+            return 'desktop';
+        }
+
+        function openInstallModal() {
+            const platform = detectPlatform();
+            const iosSteps = document.getElementById('install-steps-ios');
+            const androidSteps = document.getElementById('install-steps-android');
+            const desktopSteps = document.getElementById('install-steps-desktop');
+            const subtitle = document.getElementById('install-os-subtitle');
+
+            iosSteps.classList.add('hidden');
+            androidSteps.classList.add('hidden');
+            desktopSteps.classList.add('hidden');
+
+            if (platform === 'ios') {
+                iosSteps.classList.remove('hidden');
+                subtitle.textContent = 'Instrucciones para Safari en iOS';
+            } else if (platform === 'android') {
+                androidSteps.classList.remove('hidden');
+                subtitle.textContent = 'Instrucciones para Chrome en Android';
+            } else {
+                desktopSteps.classList.remove('hidden');
+                subtitle.textContent = 'Disponible en navegador y móvil';
+            }
+
+            document.getElementById('modal-install').classList.remove('hidden');
+        }
+
+        function closeInstallModal() {
+            document.getElementById('modal-install').classList.add('hidden');
+        }
+
+        async function handleInstallClick() {
+            if (deferredInstallPrompt) {
+                try {
+                    deferredInstallPrompt.prompt();
+                    const { outcome } = await deferredInstallPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        showToast('¡Instalando aplicación!');
+                        const btn = document.getElementById('btn-install-app');
+                        btn.classList.add('hidden');
+                        btn.classList.remove('flex');
+                    }
+                    deferredInstallPrompt = null;
+                    return;
+                } catch (err) {
+                    // Continuar al modal de instrucciones
+                }
+            }
+            openInstallModal();
+        }
+
+        function initPWA() {
+            try {
+                // 1. Generar íconos PNG (180x180 iOS, 192x192 y 512x512 Android)
+                const icon180 = generateAppIcon(180);
+                const icon192 = generateAppIcon(192);
+                const icon512 = generateAppIcon(512);
+
+                document.getElementById('apple-touch-icon').href = icon180;
+                document.getElementById('favicon-link').href = icon192;
+
+                // 2. Generar e inyectar Web App Manifest dinámico
+                const manifest = {
+                    name: 'Asistencia Ultreya y Escuela',
+                    short_name: 'Asistencia',
+                    start_url: '.',
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#f8fafc',
+                    theme_color: '#4f46e5',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
+            } catch (err) {
+                console.warn('No se pudo generar el manifiesto PWA:', err);
+            }
+
+            // 3. Mostrar botón de instalar solo si NO está en modo standalone
+            const installBtn = document.getElementById('btn-install-app');
+            if (!isStandaloneMode() && installBtn) {
+                installBtn.classList.remove('hidden');
+                installBtn.classList.add('flex');
+            }
+
+            // 4. Capturar evento nativo de instalación en Android Chrome
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                if (installBtn && !isStandaloneMode()) {
+                    installBtn.classList.remove('hidden');
+                    installBtn.classList.add('flex');
+                }
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                if (installBtn) {
+                    installBtn.classList.add('hidden');
+                    installBtn.classList.remove('flex');
+                }
+                showToast('¡App instalada en tu pantalla de inicio!');
+            });
+        }
+
+        function renderAll() {
+            updateThemeForGroup();
+            renderNavigation();
+            renderAttendanceTab();
+            renderReportsTab();
+            renderExportTab();
+        }
+
+        // ==========================================
+        // EVENT LISTENERS
+        // ==========================================
+        function setupEventListeners() {
+            // Selector segmentado Ultreya / Escuela
+            document.getElementById('seg-ultreya').addEventListener('click', () => {
+                state.activeGroup = 'ultreya';
+                state.reportGroup = 'ultreya';
+                state.exportGroup = 'ultreya';
+                renderAll();
+            });
+            document.getElementById('seg-escuela').addEventListener('click', () => {
+                state.activeGroup = 'escuela';
+                state.reportGroup = 'escuela';
+                state.exportGroup = 'escuela';
+                renderAll();
+            });
+
+            // Navegación inferior
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.activeTab = btn.dataset.tab;
+                    renderAll();
+                });
+            });
+
+            // Controles de fecha
+            document.getElementById('btn-prev-date').addEventListener('click', () => {
+                state.selectedDate = shiftDateISO(state.selectedDate, -1);
+                renderAttendanceTab();
+            });
+            document.getElementById('btn-next-date').addEventListener('click', () => {
+                state.selectedDate = shiftDateISO(state.selectedDate, 1);
+                renderAttendanceTab();
+            });
+            document.getElementById('date-picker').addEventListener('change', (e) => {
+                if (e.target.value) {
+                    state.selectedDate = e.target.value;
+                    renderAttendanceTab();
+                }
+            });
+            document.getElementById('btn-today').addEventListener('click', () => {
+                state.selectedDate = getTodayISO();
+                renderAttendanceTab();
+            });
+
+            // Búsqueda
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value;
+                renderAttendanceTab();
+            });
+
+            // Lista de personas
+            document.getElementById('people-list').addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const { action, id } = btn.dataset;
+                if (action === 'toggle') toggleAttendance(id);
+                if (action === 'delete') openDeleteModal(id);
+            });
+
+            // Modal agregar
+            document.getElementById('btn-open-add-header').addEventListener('click', openAddModal);
+            document.getElementById('btn-empty-add').addEventListener('click', openAddModal);
+            document.getElementById('btn-close-add').addEventListener('click', closeAddModal);
+            document.getElementById('btn-cancel-add').addEventListener('click', closeAddModal);
+            document.getElementById('form-add-person').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('input-person-name').value;
+                const markToday = document.getElementById('input-mark-today').checked;
+                closeAddModal();
+                addPerson(name, state.activeGroup, markToday);
+            });
+
+            // Modal eliminar
+            document.getElementById('btn-cancel-delete').addEventListener('click', closeDeleteModal);
+            document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+                if (state.personToDelete) {
+                    const id = state.personToDelete;
+                    closeDeleteModal();
+                    deletePerson(id);
+                }
+            });
+
+            // Pestaña Reportes
+            document.querySelectorAll('.report-group-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.reportGroup = btn.dataset.reportGroup;
+                    renderReportsTab();
+                });
+            });
+            document.querySelectorAll('.top-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = btn.dataset.topPreset;
+                    state.reportLimit = val === 'all' ? 'all' : Number(val);
+                    document.getElementById('custom-top-input').value = val === 'all' ? '' : val;
+                    renderReportsTab();
+                });
+            });
+            document.getElementById('custom-top-input').addEventListener('input', (e) => {
+                const num = parseInt(e.target.value, 10);
+                if (!isNaN(num) && num > 0) {
+                    state.reportLimit = num;
+                    renderReportsTab();
+                }
+            });
+            document.getElementById('btn-copy-report').addEventListener('click', handleCopyReport);
+
+            // Pestaña Exportar / Importar
+            document.querySelectorAll('.export-group-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.exportGroup = btn.dataset.exportGroup;
+                    renderExportTab();
+                });
+            });
+            document.getElementById('btn-copy-sheets').addEventListener('click', handleCopyForSheets);
+            document.getElementById('btn-toggle-manual-tsv').addEventListener('click', () => {
+                const box = document.getElementById('manual-tsv-container');
+                box.classList.toggle('hidden');
+                if (!box.classList.contains('hidden')) {
+                    document.getElementById('manual-tsv-textarea').value = buildTSV(state.exportGroup);
+                }
+            });
+            document.getElementById('btn-export-csv').addEventListener('click', handleExportCSV);
+
+            // Importación CSV
+            document.getElementById('input-import-csv').addEventListener('change', handleFileSelected);
+            document.getElementById('btn-cancel-import').addEventListener('click', resetImportUI);
+            document.getElementById('btn-confirm-import').addEventListener('click', applyPendingImport);
+
+            // Instalación PWA
+            document.getElementById('btn-install-app').addEventListener('click', handleInstallClick);
+            document.getElementById('btn-close-install').addEventListener('click', closeInstallModal);
+            document.getElementById('btn-ok-install').addEventListener('click', closeInstallModal);
+        }
+
+        // Arrancar la app
+        window.addEventListener('DOMContentLoaded', () => {
+            initPWA();
+            loadData();
+            setupEventListeners();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
